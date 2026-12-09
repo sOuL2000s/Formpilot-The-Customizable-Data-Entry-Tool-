@@ -218,6 +218,21 @@ def marksheet_recipe_profile(ctx):
 
 
 @test
+def installer_page_and_bookmark(ctx):
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
+    pg.goto(f"http://127.0.0.1:{PORT}/../site/index.html") if False else pg.goto((ROOT / "site" / "index.html").as_uri())
+    check(not errs, errs)
+    check(pg.evaluate("document.querySelectorAll('textarea').length") == 2, "two textareas")
+    check(pg.evaluate("document.body.innerText.length") < 12000, "no code leaking into the page text: %d chars" % pg.evaluate("document.body.innerText.length"))
+    check(pg.evaluate("[...document.images].every(i=>i.complete&&i.naturalWidth>0)"), "all screenshots load")
+    check(pg.evaluate("document.getElementById('code').value.startsWith('javascript:')"), "manual-copy box is filled")
+    pg.click("#bm"); check(pg.is_visible("#msg"), "clicking the button explains that it must be dragged")
+    href = pg.get_attribute("#bm", "href"); check(href.startswith("javascript:"), "bookmark link")
+    pf = ctx.new_page(); pf.goto(URL); pf.evaluate(urllib.parse.unquote(href[len("javascript:"):])); pf.wait_for_timeout(400)
+    check(pf.evaluate("!!document.querySelector('#formpilot-host')"), "the dragged bookmark opens the panel")
+
+
+@test
 def ui_screens(ctx):
     pg = fresh(ctx); pg.set_viewport_size({"width": 1280, "height": 900})
     for i, name in enumerate(["data", "map", "fill", "more"]):

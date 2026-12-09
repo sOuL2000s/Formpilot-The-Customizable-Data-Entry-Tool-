@@ -90,3 +90,21 @@ test('profile export/import round-trip', () => {
   const o = B.exportProfileObject(false); assert.equal(o.pages[0].mappings.length, 1); const n = B.importProfileObject(o, 'copy'); assert.equal(n, 'copy'); assert.equal(B.FP.profile.pages[0].mappings[0].from, '{Q}');
   assert.throws(() => B.importProfileObject({ nope: 1 }));
 });
+
+test('installer page: generated HTML is well-formed and carries the bookmarklet once', () => {
+  // The bookmarklet code contains "$&", "$'" and "$`", which String.replace would treat as patterns. Regression test.
+  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  const tpl = readFileSync(new URL('../web/install.template.html', import.meta.url), 'utf8');
+  const bm = readFileSync(new URL('../dist/bookmarklet.txt', import.meta.url), 'utf8');
+  const count = (re) => (html.match(re) || []).length;
+  assert.equal(count(/<textarea\b/g), count(/<\/textarea>/g), 'balanced textareas');
+  assert.equal(count(/<script\b/g), count(/<\/script>/g), 'balanced scripts');
+  assert.ok(!/\{\{\w+\}\}/.test(html), 'no unfilled placeholders');
+  assert.ok(html.length < tpl.length + 2 * bm.length, 'page size is sane (' + html.length + ' bytes)');
+  const m = html.match(/id="bm" href="([^"]*)"/); assert.ok(m, 'bookmark link present');
+  const href = m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  assert.equal(href, bm, 'link equals dist/bookmarklet.txt exactly');
+  // visible text must not contain code
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<a class="bm"[^>]*>/g, '<a>').replace(/<[^>]+>/g, ' ');
+  assert.ok(!/function\s*\(|=>|use strict/.test(text), 'no code in the visible text');
+});

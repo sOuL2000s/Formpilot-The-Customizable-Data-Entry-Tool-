@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const files = readdirSync(join(root, 'src')).filter(f => f.endsWith('.js')).sort();
 const body = files.map(f => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
-const banner = `/*! FormPilot ${pkg.version} · MIT · https://github.com/YOUR-NAME/formpilot · fills any web form from your spreadsheet */\n`;
+const banner = `/*! FormPilot ${pkg.version} · MIT · ${(pkg.repository && pkg.repository.url) || "https://github.com/"} · fills any web form from your spreadsheet */\n`;
 const bundle = banner + '(function FPMAIN(){\n"use strict";\n' + body.replace(/const FP_VERSION = '[^']*'/, `const FP_VERSION = '${pkg.version}'`) + '\n})();\n';
 
 mkdirSync(join(root, 'dist'), { recursive: true });
@@ -24,7 +24,10 @@ try {
   const { minify } = await import('terser');
   const r = await minify(bundle, { compress: { passes: 2 }, mangle: { reserved: ['FPMAIN'] }, format: { ascii_only: true, comments: /^!/ } });
   if (r.code) { min = r.code; minified = true; }
-} catch (e) { console.warn('terser not available -> shipping the unminified bundle (run `npm install` for a smaller bookmark)'); }
+} catch (e) {
+  if (!process.argv.includes('--allow-unminified')) { console.error('\nterser is not installed, so the bookmark would be 40% bigger than intended.\nRun `npm install` first (or pass --allow-unminified).'); process.exit(1); }
+  console.warn('terser not available -> shipping the unminified bundle');
+}
 writeFileSync(join(root, 'dist/formpilot.min.js'), min);
 
 const jsUrl = code => 'javascript:' + code.replace(/[%#\n\r\u0080-\u{10ffff}]/gu, c => encodeURIComponent(c));
@@ -33,7 +36,7 @@ writeFileSync(join(root, 'dist/bookmarklet.txt'), bookmarklet);
 
 const userscript = `// ==UserScript==
 // @name         FormPilot
-// @namespace    https://github.com/
+// @namespace    ${(pkg.repository && pkg.repository.url) || 'https://github.com/'}
 // @version      ${pkg.version}
 // @description  Fill any web form from your spreadsheet. Shows a small pill on pages you have mapped; Alt+Shift+F opens it anywhere.
 // @match        *://*/*
@@ -53,8 +56,27 @@ for (const f of ['formpilot.min.js', 'formpilot.js', 'formpilot.user.js', 'bookm
 copyFileSync(join(root, 'web/playground.html'), join(site, 'playground.html'));
 const exDir = join(root, 'examples'); mkdirSync(join(site, 'examples'), { recursive: true });
 for (const f of readdirSync(exDir)) if (/\.(csv|json)$/.test(f)) copyFileSync(join(exDir, f), join(site, 'examples', f));
-const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-let tpl = readFileSync(join(root, 'web/install.template.html'), 'utf8');
-tpl = tpl.replace(/\{\{VERSION\}\}/g, pkg.version).replace('{{BOOKMARKLET_ATTR}}', esc(bookmarklet)).replace('{{BOOKMARKLET_TEXT}}', esc(bookmarklet)).replace('{{SIZE_KB}}', String(Math.round(bookmarklet.length / 1024)));
+const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// IMPORTANT: use function replacers. A plain string replacement treats "$&", "$'" and "$`" specially, and the
+// bookmarklet code contains them - that once pasted half of the template into the page.
+const repoUrl = String((pkg.repository && pkg.repository.url) || pkg.homepage || 'https://github.com/').replace(/\.git$/, '').replace(/\/$/, '');
+const fill = (t, vars) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('Unknown placeholder {{' + k + '}} in install template'); return vars[k]; });
+const tpl = fill(readFileSync(join(root, 'web/install.template.html'), 'utf8'), {
+  VERSION: pkg.version, BOOKMARKLET_ATTR: esc(bookmarklet), SIZE_KB: String(Math.round(bookmarklet.length / 1024)),
+  REPO: repoUrl, DOCS: repoUrl + '/blob/main/docs',
+});
+// sanity checks on the generated page
+{
+  const count = (re) => (tpl.match(re) || []).length;
+  const problems = [];
+  if (count(/<textarea\b/g) !== count(/<\/textarea>/g)) problems.push('unbalanced <textarea>');
+  if (count(/<script\b/g) !== count(/<\/script>/g)) problems.push('unbalanced <script>');
+  if (/\{\{\w+\}\}/.test(tpl)) problems.push('unfilled placeholder');
+  if (tpl.length > readFileSync(join(root, 'web/install.template.html'), 'utf8').length + 4 * bookmarklet.length) problems.push('page is far larger than expected (text injected twice?)');
+  const m = tpl.match(/id="bm" href="([^"]*)"/); if (!m || !m[1].startsWith('javascript:')) problems.push('bookmark link missing');
+  if (problems.length) { console.error('Generated site/index.html is broken: ' + problems.join(', ')); process.exit(1); }
+}
+mkdirSync(join(site, 'img'), { recursive: true });
+if (existsSync(join(root, 'web/img'))) for (const f of readdirSync(join(root, 'web/img'))) copyFileSync(join(root, 'web/img', f), join(site, 'img', f));
 writeFileSync(join(site, 'index.html'), tpl);
 console.log(`FormPilot ${pkg.version}: bundle ${(bundle.length / 1024).toFixed(0)} KB, min ${(min.length / 1024).toFixed(0)} KB${minified ? '' : ' (not minified)'}, bookmarklet ${(bookmarklet.length / 1024).toFixed(0)} KB`);

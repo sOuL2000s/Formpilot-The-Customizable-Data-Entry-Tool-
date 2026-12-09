@@ -1,8 +1,8 @@
-/*! FormPilot 1.0.0 · MIT · https://github.com/YOUR-NAME/formpilot · fills any web form from your spreadsheet */
+/*! FormPilot 1.0.1 · MIT · https://github.com/sOuL2000s/Formpilot-The-Customizable-Data-Entry-Tool- · fills any web form from your spreadsheet */
 (function FPMAIN(){
 "use strict";
 /* ───────── FormPilot · 00 util ───────── */
-const FP_VERSION = '1.0.0';
+const FP_VERSION = '1.0.1';
 const clean = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 /** lowercase, accent-free, punctuation-free (Unicode aware, so Bengali/Hindi/etc. labels still work) */
 const norm = s => clean(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

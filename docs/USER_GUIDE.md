@@ -1,5 +1,7 @@
 # User guide
 
+> New here? Read [Getting started](GETTING_STARTED.md) first; recipes for common wishes are in the [Customizing cookbook](CUSTOMIZING.md).
+
 ## The three steps
 
 Click the **FormPilot** bookmark on the page where you enter data. A small panel appears (drag its header to move it; ✕ hides it, the round pill brings it back).
@@ -14,7 +16,7 @@ Each *mapping* says: "this field on the page ← this column (or template) from 
 - **✨ Auto-map** guesses by label, synonyms (*mobile* ≈ *phone*) and the kind of data (looks like an e-mail → e-mail field). It always shows an **Undo** toast.
 - **Click-to-map**: press *🎯 Click fields*, click the field on the page, choose a column. Works on fields Auto-map missed.
 - **Learn from a filled form**: fill one record by hand, then press *🎓 Learn* — FormPilot matches what you typed to your data and builds the mapping.
-- Edit any row: change the column, write a template, pick a format (date, number, UPPERCASE…), or turn it off.
+- Edit any row: change the column, write a template, pick a format (date, number, UPPERCASE…), or choose "— don't fill —".
 
 Mappings belong to a **page** (matched by site + path, `*` wildcards allowed) inside a **profile**. Open the same site tomorrow and everything is still there.
 

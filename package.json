@@ -1,12 +1,12 @@
 {
   "name": "formpilot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A bookmarklet that fills any web form or data-entry screen from your spreadsheet. No install, no server.",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test tests/unit.test.mjs",
+    "test": "node --test tests/unit.test.mjs && node tools/check-docs.mjs",
     "test:e2e": "python3 tests/e2e/run.py",
     "serve": "node tools/serve.mjs"
   },
@@ -14,5 +14,11 @@
     "jsdom": "^24.0.0",
     "terser": "^5.31.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sOuL2000s/Formpilot-The-Customizable-Data-Entry-Tool-"
+  },
+  "homepage": "https://sOuL2000s.github.io/Formpilot-The-Customizable-Data-Entry-Tool-/",
+  "author": "FormPilot contributors"
 }

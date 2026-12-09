@@ -10,11 +10,18 @@ Data-entry work is the same loop all day: look at a row, type it into a form, cl
 
 It works on ordinary forms and on awkward ones: React/Angular/ASP.NET forms, radio and checkbox groups, dropdowns, rich-text boxes, tables of repeated rows, Shadow DOM and same-origin iframes.
 
-## Install (30 seconds)
+## Start here
 
-Open the installer page (GitHub Pages of this repo, or `npm run build && npm run serve` locally) and **drag the FormPilot button to your bookmarks bar**. Click it on any page. Details and alternatives (userscript, copy-paste, loader) are on that page.
+| I am… | Go to |
+|---|---|
+| **A person who just wants to use it** | open the installer page (`site/index.html`, or its GitHub Pages address) and follow the three steps, or read [**Getting started**](docs/GETTING_STARTED.md) |
+| **Customizing it for my work** | [Customizing cookbook](docs/CUSTOMIZING.md) |
+| **Publishing / developing** | [GitHub setup](docs/GITHUB_SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](docs/CONTRIBUTING.md) |
 
-> Bookmarklets can be blocked by sites with a strict Content-Security-Policy. FormPilot's bookmark carries its whole code, so it is not affected by "load script" blocks. See [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) for the rare exceptions.
+### Install in 30 seconds
+Open the installer page and **drag the FormPilot button to your bookmarks bar** (show the bar with Ctrl+Shift+B). Click it on any page with a form. That is all — no extension, no account.
+
+> Some sites forbid bookmark scripts. Use the Tampermonkey userscript option (also on the installer page) for those. See [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
 
 ## What it can do
 
@@ -30,7 +37,9 @@ Open the installer page (GitHub Pages of this repo, or `npm run build && npm run
 
 ## Docs
 
-- [User guide](docs/USER_GUIDE.md) — start here
+- [**Getting started**](docs/GETTING_STARTED.md) — plain-language walkthrough, start here
+- [Customizing cookbook](docs/CUSTOMIZING.md) — templates, dates, dropdowns, tables, sharing
+- [User guide](docs/USER_GUIDE.md) — every feature
 - [Mapping guide](docs/MAPPING.md) · [Templates & filters](docs/TEMPLATES.md) · [Profiles & sharing](docs/PROFILES.md)
 - [Recipes](docs/RECIPES.md) — ready-made setups (orders, CRM, student records, …) · [Marksheets recipe](recipes/marksheets/README.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security & privacy](docs/SECURITY_PRIVACY.md)
@@ -40,7 +49,7 @@ Open the installer page (GitHub Pages of this repo, or `npm run build && npm run
 
 ```bash
 npm install
-npm run build      # src/*.js → dist/ (bundle, minified bundle, bookmarklet, userscript) + site/
+npm run build      # src/*.js → dist/ (bundle, minified bundle, bookmarklet, userscript) + site/ (installer page)
 npm test           # 13 jsdom unit tests
 npm run test:e2e   # real-browser tests (pip install playwright openpyxl; playwright install chromium)
 npm run serve      # http://localhost:8080 — installer + practice form

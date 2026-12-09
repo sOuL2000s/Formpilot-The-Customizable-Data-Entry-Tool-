@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+- **Fixed:** the installer page (`site/index.html`) could show raw script code. The build inserted the bookmark code with `String.replace`, which treats `$&`, `$'` and `` $` `` specially. It now uses function replacers, and the build fails if the generated page is malformed.
+- Installer page rewritten as a step-by-step guide with screenshots (install → first fill → real work → customizing → FAQ).
+- New docs: Getting started (plain language) and Customizing cookbook.
+- The build now refuses to ship an unminified bookmark unless `--allow-unminified` is given.
+- Pages workflow enables Pages itself when permitted.
+- Tests: unit test for the generated installer page; browser tests for the installer page and the drag-to-bookmark code.
+
 ## 1.0.0
 - Rewritten as **FormPilot**, a general-purpose bookmarklet (the earlier marksheet-specific tool lives on as [`recipes/marksheets`](recipes/marksheets)).
 - Data: CSV/TSV/JSON/XLSX/paste, search, header picker.
