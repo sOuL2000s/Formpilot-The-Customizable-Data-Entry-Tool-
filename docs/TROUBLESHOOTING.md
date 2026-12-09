@@ -19,3 +19,5 @@
 **Auto-run stopped.** It stops on purpose when a field is missing, nothing was filled, or the same record comes back after Save (the site probably rejected it). Fix the cause, then run again.
 
 **Inside an iframe from another site.** Browsers forbid access to cross-origin frames. Open the frame's URL in its own tab and run FormPilot there.
+
+**`Deploy site` workflow fails with `HttpError: Not Found` / `Failed to create deployment (status: 404)`.** GitHub Pages is not enabled for the repo. Settings ▸ Pages ▸ Source ▸ **GitHub Actions**, then re-run the workflow. (Private repos need a plan that includes Pages.)
