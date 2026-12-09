@@ -115,8 +115,17 @@ function csvOf(table, extraCols) {
 
 /** a ready-to-save bookmark that carries this profile (and optionally the data) inside it */
 const jsUrl = code => 'javascript:' + code.replace(/[%#\n\r\u0080-\u{10ffff}]/gu, c => encodeURIComponent(c));
-function personalBookmarklet(withData) {
+/* Firefox refuses bookmarks over 65,536 characters, so the code is gzip-compressed and unpacks itself when clicked. */
+const gzLoader = b64 => 'javascript:(async()=>{try{var b=Uint8Array.from(atob("' + b64 + '"),function(c){return c.charCodeAt(0)});var t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();(0,eval)(t)}catch(e){alert("FormPilot could not start: "+e.message)}})();void 0';
+async function gzBase64(text) {
+  const buf = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function personalBookmarklet(withData) {
   const boot = { profile: exportProfileObject(false) }; if (withData && FP.table) boot.data = { columns: FP.table.columns, rows: FP.table.rows };
   const json = JSON.stringify(boot).replace(/</g, '\\u003c');
-  return jsUrl('window.__FP_BOOT=' + json + ';(' + FPMAIN.toString() + ')();void 0');
+  const code = 'window.__FP_BOOT=' + json + ';(' + FPMAIN.toString() + ')();void 0';
+  if (typeof CompressionStream === 'undefined') return jsUrl(code);
+  return gzLoader(await gzBase64(code));
 }

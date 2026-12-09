@@ -5,6 +5,7 @@
 //   dist/bookmarklet.txt        full self-contained  javascript:  URL
 //   dist/formpilot.user.js      userscript (Tampermonkey / Violentmonkey) that auto-shows a small pill on mapped pages
 //   site/                       static site: installer page (index.html) + practice form + files above
+import { gzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +32,13 @@ try {
 writeFileSync(join(root, 'dist/formpilot.min.js'), min);
 
 const jsUrl = code => 'javascript:' + code.replace(/[%#\n\r\u0080-\u{10ffff}]/gu, c => encodeURIComponent(c));
-const bookmarklet = jsUrl(min.replace(/^\/\*![\s\S]*?\*\/\s*/, '') + ';void 0');
+const plainBookmarklet = jsUrl(min.replace(/^\/\*![\s\S]*?\*\/\s*/, '') + ';void 0');
+// Firefox refuses to save bookmarks longer than 65,536 characters, so the real bookmark carries the code gzip-compressed
+// and unpacks it itself (DecompressionStream: Chrome 80+, Firefox 113+, Safari 16.4+). Same loader as src/60-store.js gzLoader().
+const gzLoader = b64 => 'javascript:(async()=>{try{var b=Uint8Array.from(atob("' + b64 + '"),function(c){return c.charCodeAt(0)});var t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();(0,eval)(t)}catch(e){alert("FormPilot could not start: "+e.message)}})();void 0';
+const bookmarklet = gzLoader(gzipSync(Buffer.from(min.replace(/^\/\*![\s\S]*?\*\/\s*/, '') + ';void 0', 'utf8'), { level: 9 }).toString('base64'));
+if (bookmarklet.length > 60000) { console.error('Bookmark is ' + bookmarklet.length + ' characters; Firefox only accepts up to 65,536.'); process.exit(1); }
+writeFileSync(join(root, 'dist/bookmarklet-plain.txt'), plainBookmarklet);
 writeFileSync(join(root, 'dist/bookmarklet.txt'), bookmarklet);
 
 const userscript = `// ==UserScript==

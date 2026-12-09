@@ -174,9 +174,10 @@ def personalised_bookmark_in_fresh_browser(ctx, browser=None):
     pg = fresh(ctx)
     url = A(pg, "return A.personalBookmarklet(true)")
     check(url.startswith("javascript:"), "javascript: url")
+    check(len(url) < 65536, "Firefox limit: %d" % len(url))
     code = urllib.parse.unquote(url[len("javascript:"):])
     ctx2 = ctx.browser.new_context(); pg2 = ctx2.new_page(); pg2.goto(URL)
-    pg2.evaluate(code); pg2.wait_for_timeout(300)
+    pg2.evaluate(code); pg2.wait_for_timeout(600)
     check(A(pg2, "return A.FP.table.rows.length") == 3 and A(pg2, "return A.currentPage().mappings.length") >= 10, "profile + data come with the bookmark")
     A(pg2, "A.doFill()"); check(vals(pg2).get("lname") == "Rao", vals(pg2)); ctx2.close()
 
@@ -228,7 +229,8 @@ def installer_page_and_bookmark(ctx):
     check(pg.evaluate("document.getElementById('code').value.startsWith('javascript:')"), "manual-copy box is filled")
     pg.click("#bm"); check(pg.is_visible("#msg"), "clicking the button explains that it must be dragged")
     href = pg.get_attribute("#bm", "href"); check(href.startswith("javascript:"), "bookmark link")
-    pf = ctx.new_page(); pf.goto(URL); pf.evaluate(urllib.parse.unquote(href[len("javascript:"):])); pf.wait_for_timeout(400)
+    check(len(href) < 65536, "bookmark must be under Firefox's 65,536-character limit: %d" % len(href))
+    pf = ctx.new_page(); pf.goto(URL); pf.evaluate(urllib.parse.unquote(href[len("javascript:"):])); pf.wait_for_timeout(600)
     check(pf.evaluate("!!document.querySelector('#formpilot-host')"), "the dragged bookmark opens the panel")
 
 

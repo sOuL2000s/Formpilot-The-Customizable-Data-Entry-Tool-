@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- **Fixed:** Firefox silently refused to save the FormPilot bookmark (it rejects URLs over 65,536 characters; ours was ~92,000). The bookmark now carries the code gzip-compressed (~43 KB) and unpacks itself on click. The build fails if it ever exceeds 60,000 characters. The *Personalised bookmark* is compressed the same way. The uncompressed version is kept in `dist/bookmarklet-plain.txt`.
+
 ## 1.0.1
 - **Fixed:** the installer page (`site/index.html`) could show raw script code. The build inserted the bookmark code with `String.replace`, which treats `$&`, `$'` and `` $` `` specially. It now uses function replacers, and the build fails if the generated page is malformed.
 - Installer page rewritten as a step-by-step guide with screenshots (install → first fill → real work → customizing → FAQ).

@@ -1,8 +1,8 @@
-/*! FormPilot 1.0.1 · MIT · https://github.com/sOuL2000s/Formpilot-The-Customizable-Data-Entry-Tool- · fills any web form from your spreadsheet */
+/*! FormPilot 1.0.2 · MIT · https://github.com/sOuL2000s/Formpilot-The-Customizable-Data-Entry-Tool- · fills any web form from your spreadsheet */
 (function FPMAIN(){
 "use strict";
 /* ───────── FormPilot · 00 util ───────── */
-const FP_VERSION = '1.0.1';
+const FP_VERSION = '1.0.2';
 const clean = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 /** lowercase, accent-free, punctuation-free (Unicode aware, so Bengali/Hindi/etc. labels still work) */
 const norm = s => clean(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -941,10 +941,19 @@ function csvOf(table, extraCols) {
 
 /** a ready-to-save bookmark that carries this profile (and optionally the data) inside it */
 const jsUrl = code => 'javascript:' + code.replace(/[%#\n\r\u0080-\u{10ffff}]/gu, c => encodeURIComponent(c));
-function personalBookmarklet(withData) {
+/* Firefox refuses bookmarks over 65,536 characters, so the code is gzip-compressed and unpacks itself when clicked. */
+const gzLoader = b64 => 'javascript:(async()=>{try{var b=Uint8Array.from(atob("' + b64 + '"),function(c){return c.charCodeAt(0)});var t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();(0,eval)(t)}catch(e){alert("FormPilot could not start: "+e.message)}})();void 0';
+async function gzBase64(text) {
+  const buf = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function personalBookmarklet(withData) {
   const boot = { profile: exportProfileObject(false) }; if (withData && FP.table) boot.data = { columns: FP.table.columns, rows: FP.table.rows };
   const json = JSON.stringify(boot).replace(/</g, '\\u003c');
-  return jsUrl('window.__FP_BOOT=' + json + ';(' + FPMAIN.toString() + ')();void 0');
+  const code = 'window.__FP_BOOT=' + json + ';(' + FPMAIN.toString() + ')();void 0';
+  if (typeof CompressionStream === 'undefined') return jsUrl(code);
+  return gzLoader(await gzBase64(code));
 }
 
 /* ───────── FormPilot · 70 UI shell (Shadow DOM panel, styles, toasts, sheets) ───────── */
@@ -1455,12 +1464,13 @@ function viewMore() {
     h('div', { class: 'row wrap mb' }, btn('⬇ Profile (no data)', () => download('formpilot-' + P.name.replace(/\W+/g, '_') + '.json', JSON.stringify(exportProfileObject(false), null, 1), 'application/json'), '', 'Mappings and settings only — safe to share'), btn('⬇ With data', () => download('formpilot-' + P.name.replace(/\W+/g, '_') + '-with-data.json', JSON.stringify(exportProfileObject(true)), 'application/json'), '', 'Includes your records — keep private'), fileButton('⬆ Import profile', '.json', t => { try { const n = importProfileObject(JSON.parse(t)); renderAll(); toast('Imported "' + n + '"', { kind: 'ok' }); } catch (e) { toast(e.message, { kind: 'bad' }); } })),
     FP.table ? btn('⬇ Progress as CSV (data + status)', () => download('formpilot-progress.csv', csvOf(FP.table, [{ name: 'FormPilot status', val: i => stateOf(i) }]), 'text/csv')) : null));
   /* personalised bookmark */
-  const bm = (() => { try { return personalBookmarklet(false); } catch (e) { return ''; } })();
+  let bm = ''; const sizeNote = h('div', { class: 'mut small mt' }, 'Preparing…');
   w.append(section('Personalised bookmark', false,
     h('div', { class: 'mut small mb' }, 'Make a bookmark that already contains your profile (and optionally your data). Handy for private windows or other computers: one click and everything is there.'),
-    h('div', { class: 'row wrap mb' }, h('a', { class: 'btn pri', href: bm, title: 'Drag me to the bookmarks bar', onclick: e => { e.preventDefault(); toast('Drag this button to your bookmarks bar.'); }, style: { padding: '6px 12px', borderRadius: '9px', textDecoration: 'none', color: '#fff', background: 'linear-gradient(135deg,var(--acc),var(--acc2))', fontWeight: 600, cursor: 'grab' } }, '🧭 ' + P.name), h('span', { class: 'mut small' }, '← drag to bookmarks bar')),
-    h('div', { class: 'row wrap' }, btn('Copy code (profile only)', async () => toast(await copyText(bm) ? 'Copied. Paste it as the URL of a new bookmark.' : 'Could not copy.')), FP.table ? btn('Copy code with data', async () => { const c = personalBookmarklet(true); toast(await copyText(c) ? 'Copied (' + Math.round(c.length / 1024) + ' KB). Contains your records — keep it private.' : 'Could not copy.'); }) : null),
-    h('div', { class: 'mut small mt' }, 'Size without data: ' + Math.round(bm.length / 1024) + ' KB. Some browsers limit bookmark length; if saving fails, use Export profile instead.')));
+    h('div', { class: 'row wrap mb' }, h('a', { class: 'btn pri', id: 'fp-pbm', href: '#', title: 'Drag me to the bookmarks bar', onclick: e => { e.preventDefault(); toast('Drag this button to your bookmarks bar.'); }, style: { padding: '6px 12px', borderRadius: '9px', textDecoration: 'none', color: '#fff', background: 'linear-gradient(135deg,var(--acc),var(--acc2))', fontWeight: 600, cursor: 'grab' } }, '🧭 ' + P.name), h('span', { class: 'mut small' }, '← drag to bookmarks bar')),
+    h('div', { class: 'row wrap' }, btn('Copy code (profile only)', async () => toast(await copyText(bm || await personalBookmarklet(false)) ? 'Copied. Paste it as the URL of a new bookmark.' : 'Could not copy.')), FP.table ? btn('Copy code with data', async () => { const c = await personalBookmarklet(true); toast(await copyText(c) ? 'Copied (' + Math.round(c.length / 1024) + ' KB). Contains your records — keep it private.' : 'Could not copy.'); }) : null),
+    sizeNote));
+  personalBookmarklet(false).then(u => { bm = u; const a = w.querySelector('#fp-pbm'); if (a) a.href = u; sizeNote.textContent = 'Size without data: ' + Math.round(u.length / 1024) + ' KB (browsers accept up to 64 KB; with a lot of data use Export profile instead).'; }).catch(() => { sizeNote.textContent = 'Could not prepare the bookmark in this browser — use Export profile instead.'; });
   /* automation */
   const pg = currentPage();
   w.append(section('Automation (optional)', false,

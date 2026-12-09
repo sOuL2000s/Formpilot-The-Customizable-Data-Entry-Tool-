@@ -2,7 +2,9 @@
 
 **Nothing happens when I click the bookmark.** The page's Content-Security-Policy may block `javascript:` URLs (some banking/GitHub-like sites). Use the **userscript** (Tampermonkey/Violentmonkey, in `dist/formpilot.user.js`) instead — it is not subject to that rule.
 
-**The bookmark won't save / "too long".** Use *Copy* on the installer page and paste it as the bookmark's URL by hand, or use the small **loader** bookmark (needs the site to allow loading scripts from your GitHub Pages).
+**The bookmark won't save (Firefox: Save does nothing).** Firefox rejects bookmark addresses over 65,536 characters. Since 1.0.2 the FormPilot bookmark is compressed to ~43 KB and saves fine; if you still see this, you are using an older copy of the button — reload the installer page and drag it again. (A personalised bookmark with a lot of data can exceed the limit; use *Export profile* instead.)
+
+**Other "won't save" cases:** Use *Copy* on the installer page and paste it as the bookmark's URL by hand, or use the small **loader** bookmark (needs the site to allow loading scripts from your GitHub Pages).
 
 **Field shows "not found".** The page changed or loaded late. Press *↻*; if the label differs, re-map it (click-to-map). For repeated labels see rule mappings.
 

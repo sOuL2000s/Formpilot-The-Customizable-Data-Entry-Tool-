@@ -1,6 +1,6 @@
 {
   "name": "formpilot",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A bookmarklet that fills any web form or data-entry screen from your spreadsheet. No install, no server.",
   "private": true,
   "type": "module",
