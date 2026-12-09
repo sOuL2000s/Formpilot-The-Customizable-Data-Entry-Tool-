@@ -1,0 +1,42 @@
+{
+ "_comment": "Optional. Copy the subject names EXACTLY as the data-entry form shows them.",
+ "subjects_10": [
+  "Bengali",
+  "English",
+  "Hindi",
+  "Mathematics",
+  "Physical Science",
+  "Life Science",
+  "History",
+  "Geography",
+  "IT / AI / Computer"
+ ],
+ "subjects_12": [
+  "Bengali",
+  "English",
+  "Hindi",
+  "Urdu",
+  "Punjabi",
+  "Physics",
+  "Chemistry",
+  "Mathematics",
+  "Biological Science",
+  "Statistics",
+  "Computer Science",
+  "Business Studies",
+  "Accountancy",
+  "Financial Management",
+  "Artificial Intelligence",
+  "Entrepreneurship",
+  "Economics",
+  "Commerce",
+  "Education",
+  "Political Science",
+  "Philosophy",
+  "History",
+  "Geography",
+  "Environmental Science/Studies",
+  "Sanskrit",
+  "Psychology"
+ ]
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormPilot practice form</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#4f46e5}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f8fafc;margin:0}
+main{max-width:760px;margin:0 auto;padding:28px 18px 120px}h1{margin:0 0 4px}p.lead{color:var(--mut);margin:0 0 22px}
+fieldset{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 18px;padding:14px 18px 16px}legend{font-weight:700;padding:0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.g .full{grid-column:1/-1}label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;width:100%}
+.inline{display:flex;gap:16px;flex-wrap:wrap;font-weight:400}.inline label{display:flex;gap:6px;align-items:center;font-weight:400}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--mut);text-transform:uppercase}td input{width:100%}
+[contenteditable]{border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;min-height:44px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center}
+button.save{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-weight:700;font-size:15px;cursor:pointer}
+#log{font:12px ui-monospace,Menlo,Consolas,monospace;background:#0f172a;color:#cbd5e1;border-radius:12px;padding:12px;max-height:150px;overflow:auto;white-space:pre-wrap}
+.note{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:13px}.err{color:#dc2626;font-size:12px;min-height:16px}
+</style></head><body><main>
+<h1>Practice form</h1><p class="lead">A safe place to try FormPilot. It has the kinds of fields real forms have, plus a few tricky ones.</p>
+<div class="note"><b>Try it:</b> click the FormPilot bookmark → <i>Try demo data</i> → <i>Auto-map</i> → <i>Fill</i>. Then press <b>Save record</b> to see the form reset like a real one.</div>
+<form id="f" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Personal details</legend><div class="g">
+<label class="f">First name<input type="text" name="fname" id="fname"></label>
+<label class="f">Last name<input type="text" name="lname"></label>
+<label class="f">Email address<input type="email" name="email"><span class="err" id="e-email"></span></label>
+<label class="f">Mobile number<input type="tel" name="phone"></label>
+<label class="f">Date of birth<input type="date" name="dob"></label>
+<label class="f">Years of experience<input type="number" name="exp" min="0" max="60"></label>
+<div class="full"><span style="font-weight:600;font-size:13px">Gender</span><div class="inline" role="radiogroup"><label><input type="radio" name="gender" value="M"> Male</label><label><input type="radio" name="gender" value="F"> Female</label><label><input type="radio" name="gender" value="O"> Other</label></div></div>
+<label class="f">Country<select name="country"><option value="">Select…</option><option value="IN">India</option><option value="US">United States</option><option value="ES">Spain</option><option value="RU">Russia</option><option value="GB">United Kingdom</option></select></label>
+<label class="f">Department<select name="dept"><option value="">Select…</option><option>Engineering</option><option>Sales</option><option>Design</option><option>Support</option></select></label>
+<div class="full"><span style="font-weight:600;font-size:13px">Skills</span><div class="inline"><label><input type="checkbox" name="skill" value="js"> JavaScript</label><label><input type="checkbox" name="skill" value="py"> Python</label><label><input type="checkbox" name="skill" value="fig"> Figma</label><label><input type="checkbox" name="skill" value="neg"> Negotiation</label><label><input type="checkbox" name="skill" value="devops"> DevOps</label></div></div>
+<div class="full"><label class="inline"><input type="checkbox" name="newsletter"> Subscribe me to the newsletter</label></div>
+<label class="f full">Notes<textarea name="notes" rows="2"></textarea></label>
+<div class="full"><span style="font-weight:600;font-size:13px">Short bio (rich text box)</span><div contenteditable="true" id="bio" role="textbox" aria-label="Short bio"></div></div>
+</div></fieldset>
+
+<fieldset><legend>Marks — Class 10</legend>
+<table><thead><tr><th>Subject</th><th>Full marks</th><th>Obtained</th></tr></thead><tbody>
+<tr><td>Mathematics</td><td><input type="text" name="m10f1"></td><td><input type="text" name="m10o1"></td></tr>
+<tr><td>Physics</td><td><input type="text" name="m10f2"></td><td><input type="text" name="m10o2"></td></tr>
+<tr><td>Chemistry</td><td><input type="text" name="m10f3"></td><td><input type="text" name="m10o3"></td></tr></tbody></table></fieldset>
+
+<fieldset><legend>Marks — Class 12</legend>
+<table><thead><tr><th>Subject</th><th>Full marks</th><th>Obtained</th></tr></thead><tbody>
+<tr><td>Mathematics</td><td><input type="text" name="m12f1"></td><td><input type="text" name="m12o1"></td></tr>
+<tr><td>Physics</td><td><input type="text" name="m12f2"></td><td><input type="text" name="m12o2"></td></tr>
+<tr><td>Chemistry</td><td><input type="text" name="m12f3"></td><td><input type="text" name="m12o3"></td></tr></tbody></table></fieldset>
+
+<fieldset><legend>Order lines (repeated rows)</legend>
+<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>
+<tr><td><input type="text" placeholder="Item" name="i1"></td><td><input type="text" placeholder="Qty" name="q1"></td><td><input type="text" placeholder="Price" name="p1"></td></tr>
+<tr><td><input type="text" placeholder="Item" name="i2"></td><td><input type="text" placeholder="Qty" name="q2"></td><td><input type="text" placeholder="Price" name="p2"></td></tr>
+<tr><td><input type="text" placeholder="Item" name="i3"></td><td><input type="text" placeholder="Qty" name="q3"></td><td><input type="text" placeholder="Price" name="p3"></td></tr></tbody></table></fieldset>
+
+<fieldset><legend>Tricky bits</legend><div class="g">
+<label class="f">Company (inside a Shadow DOM widget)<span id="shadow-host"></span></label>
+<div><span style="font-weight:600;font-size:13px">Referral code (inside an iframe)</span><iframe id="fr" style="width:100%;height:46px;border:0" srcdoc="<label style='font:600 13px system-ui'>Referral code <input name='ref' style='font:inherit;padding:7px;border:1px solid #cbd5e1;border-radius:9px;width:100%'></label>"></iframe></div>
+<label class="f full">Strict field (only accepts typed events; ignores plain .value changes)<input type="text" id="strict" name="strict" placeholder="Type or let FormPilot fill me"></label>
+</div></fieldset>
+</form>
+<h3>Event log</h3><div id="log">(events appear here)</div></main>
+<div class="bar"><span id="count" style="color:#64748b">Saved: 0</span><button class="save" id="save" type="button">Save record</button></div>
+<script>
+const log=document.getElementById('log'),f=document.getElementById('f');let saved=0;
+const add=m=>{log.textContent=(m+'\n'+log.textContent).slice(0,1800)};
+f.addEventListener('input',e=>{if(e.target.name)add('input  '+e.target.name+' = '+(e.target.type==='checkbox'||e.target.type==='radio'?e.target.checked:e.target.value))});
+f.addEventListener('change',e=>{if(e.target.name)add('change '+e.target.name)});
+document.getElementById('f').querySelector('[name=email]').addEventListener('input',e=>{document.getElementById('e-email').textContent=/^[^@\s]+@[^@\s]+\.\w+$/.test(e.target.value)||!e.target.value?'':'Not a valid e-mail'});
+/* a framework-style controlled input: remembers value only when an input event arrives */
+const strict=document.getElementById('strict');let model='';strict.addEventListener('input',()=>{model=strict.value;add('strict model = '+model)});
+/* shadow DOM widget */
+const sh=document.getElementById('shadow-host').attachShadow({mode:'open'});sh.innerHTML='<input name="company" style="font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;width:100%" placeholder="Company">';
+document.getElementById('save').onclick=()=>{saved++;document.getElementById('count').textContent='Saved: '+saved;add('SAVED record #'+saved);f.reset();document.getElementById('bio').textContent='';sh.querySelector('input').value='';try{document.getElementById('fr').contentDocument.querySelector('input').value=''}catch(e){}window.scrollTo(0,0)};
+</script></body></html>

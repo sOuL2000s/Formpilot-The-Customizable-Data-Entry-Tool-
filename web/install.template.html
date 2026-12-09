@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FormPilot — fill any web form from your spreadsheet</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#4f46e5;--acc2:#7c3aed}*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f8fafc}
+header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;padding:54px 20px 70px;text-align:center}
+header h1{margin:0 0 8px;font-size:42px;letter-spacing:-.02em}header p{margin:0 auto;max-width:640px;font-size:19px;opacity:.95}
+main{max-width:860px;margin:-38px auto 60px;padding:0 18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:18px;box-shadow:0 8px 30px rgba(15,23,42,.06)}
+h2{margin:0 0 8px;font-size:21px}.step{display:flex;gap:14px;margin:14px 0}.no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+a.bm{display:inline-block;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;text-decoration:none;font-weight:800;font-size:20px;padding:14px 28px;border-radius:14px;cursor:grab;box-shadow:0 8px 24px rgba(79,70,229,.4)}
+a.bm:hover{filter:brightness(1.08)}.mut{color:var(--mut)}code{background:#eef2ff;padding:1px 6px;border-radius:6px;font-size:.92em}
+textarea{width:100%;height:84px;font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}button:hover{background:#f1f5f9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.f{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.f b{display:block;margin-bottom:2px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--acc)}footer{text-align:center;color:var(--mut);padding:30px;font-size:14px}
+</style></head><body>
+<header><h1>🧭 FormPilot</h1><p>Fill any web form or data-entry screen from your spreadsheet — with one click. No install, no account, nothing uploaded.</p></header>
+<main>
+<div class="card"><h2>Get it in 30 seconds</h2>
+<div class="step"><span class="no">1</span><div><b>Show your bookmarks bar</b> <span class="mut">(Ctrl+Shift+B in Chrome/Edge/Firefox · ⌘⇧B on Mac).</span></div></div>
+<div class="step"><span class="no">2</span><div><b>Drag this button onto the bar:</b><br><br><a class="bm" id="bm" href="{{BOOKMARKLET_ATTR}}" onclick="alert('Drag me to your bookmarks bar — do not click.');return false">🧭 FormPilot</a></div></div>
+<div class="step"><span class="no">3</span><div><b>Open any web form and click the bookmark.</b> <span class="mut">Try it on the <a href="playground.html">practice form</a> first.</span></div></div>
+<details><summary>Dragging doesn’t work? Make the bookmark by hand</summary><p class="mut">Create a new bookmark named <code>FormPilot</code> and paste this as its URL ({{SIZE_KB}} KB):</p><textarea readonly onclick="this.select()">{{BOOKMARKLET_TEXT}}</textarea><p><button onclick="var t=this.parentNode.previousElementSibling;t.select();document.execCommand('copy');this.textContent='Copied ✓'">Copy code</button></p></details>
+<details><summary>Short “loader” bookmark (needs this page to be hosted online)</summary><p class="mut">Smaller bookmark that fetches FormPilot from this site each time. Some company networks or sites with strict security policies block it — then use the full bookmark above.</p><textarea readonly id="loader" onclick="this.select()"></textarea></details>
+<details><summary>Auto-start on pages you have mapped: userscript</summary><p class="mut">Install <a href="https://www.tampermonkey.net/">Tampermonkey</a> or Violentmonkey, then open <a href="formpilot.user.js">formpilot.user.js</a>. FormPilot then shows a small pill on mapped pages and can continue Auto-run after page reloads.</p></details></div>
+
+<div class="card"><h2>How it works</h2><div class="grid">
+<div class="f"><b>1 · Load your data</b>Drop an Excel, CSV or JSON file — or paste cells from a spreadsheet.</div>
+<div class="f"><b>2 · Match the fields</b>Auto-map by names, click fields one by one, or fill one form by hand and let FormPilot <i>learn</i> it.</div>
+<div class="f"><b>3 · Fill</b>Pick a record (search any column), press Fill, check, save. Undo anytime.</div></div></div>
+
+<div class="card"><h2>What makes it different</h2><div class="grid">
+<div class="f"><b>Works on any site</b>Plain forms, React/Angular apps, tables, Shadow DOM, same-site iframes.</div>
+<div class="f"><b>Smart templates</b><code>{First} {Last|upper}</code>, date formats, fixed values, conditional text.</div>
+<div class="f"><b>Remembers your work</b>Mappings are saved per page; progress tracked per record; export and share profiles.</div>
+<div class="f"><b>Private by design</b>Everything runs in your browser. It never presses Save unless you set up Auto-run.</div></div></div>
+<footer>FormPilot {{VERSION}} · MIT licence · <a href="playground.html">Practice form</a> · <a href="examples/people.csv">Sample data</a></footer></main>
+<script>
+(function(){var u=new URL('formpilot.min.js',location.href).href;var t=document.getElementById('loader');
+if(/^https?:/.test(location.protocol)){t.value="javascript:(function(){var s=document.createElement('script');s.src='"+u+"?v='+Date.now();document.documentElement.appendChild(s)})();void 0"}else{t.value='Open this page from its hosted address (https://…) to get the loader bookmark.'}})();
+</script></body></html>

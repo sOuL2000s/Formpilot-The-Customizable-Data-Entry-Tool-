@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Never commit real data
+*.xlsx
+!recipes/marksheets/examples/demo_responses.xlsx
+*.pdf
+out/
+work/
+recipes/marksheets/work/
+recipes/marksheets/out/
+records.txt
+students.json
+*.fpdata.json
+# dist/ and site/ ARE committed so the CDN loader and GitHub Pages work without a build step

@@ -1,0 +1,10 @@
+# KEY|kind|BOARD|Subject:FM:OM,...|T=obtained/full|P=percentage|note=free text
+DEMO/2026/0001|10th|WBBSE|Bengali:100:85,English:100:70,Mathematics:100:90,Physical Science:100:80,Life Science:100:75,History:100:88,Geography:100:92|T=580/700|P=|note=
+DEMO/2026/0001|12th|WBCHSE|Bengali:100:80,English:100:75,Physics:100:70,Chemistry:100:72,Mathematics:100:60,Computer Science:100:90|T=387/500|P=|note=Printed grand total = best 5 (Mathematics 60 excluded)
+DEMO/2026/0002|10th|CBSE|English:100:80,Bengali:100:78,Mathematics:100:88,Other:Science:100:84,Other:Social Science:100:90|T=420/500|P=|note=CBSE: no total printed; computed from 5 main subjects. Science is a combined mark, entered under Other
+DEMO/2026/0002|12th|CBSE|English:100:79,Physics:100:81,Chemistry:100:77,Mathematics:100:90,Computer Science:100:95|T=422/500|P=|note=CBSE 12th: English + best 4
+DEMO/2026/0002|Diploma|DIPL|T=|P=74.9|note=Total obtained NOT printed. Overall % printed: 74.9
+DEMO/2026/0003|10th|CISCE|English:100:,History:100:,Mathematics:100:|T=|P=|note=GRADES ONLY - certificate shows grades, no marks
+DEMO/2026/0003|12th|WRONG|FILE|T=|P=|note=Uploaded file is the Class X marksheet again. Ask student to resubmit
+DEMO/2025/0004|10th|WBBSE|Bengali:100:70,English:100:65,Mathematics:100:72,Physical Science:100:68,Life Science:100:71,History:100:80,Geography:100:76|T=502/700|P=|note=FILE BELONGS TO DEMO/2025/0005 (swap).
+DEMO/2025/0005|10th|WBBSE|Bengali:100:91,English:100:84,Mathematics:100:95,Physical Science:100:90,Life Science:100:88,History:100:93,Geography:100:89|T=630/700|P=|note=FILE BELONGS TO DEMO/2025/0004 (swap).

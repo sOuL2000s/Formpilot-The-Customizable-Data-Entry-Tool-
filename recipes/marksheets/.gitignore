@@ -1,0 +1,29 @@
+# ---- REAL STUDENT DATA: never commit ----
+work/
+out/
+data/
+private/
+*.pdf
+*.zip
+responses*.xlsx
+*_Responses*.xlsx
+records.txt
+swaps.json
+map.json
+students.json
+credentials.json
+token.json
+# allow the synthetic demo files
+!examples/demo_responses.xlsx
+!examples/demo_records.txt
+!examples/demo_swaps.json
+
+# ---- tooling ----
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.DS_Store

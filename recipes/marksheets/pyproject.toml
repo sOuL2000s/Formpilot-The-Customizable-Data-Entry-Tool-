@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marksheet-toolkit"
+version = "1.0.0"
+description = "Turn scanned student marksheets into a data-entry workbook and FormPilot input (wide CSV + profile)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["openpyxl>=3.1", "Pillow>=9"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+marksheet-toolkit = "marksheet_toolkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
